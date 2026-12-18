@@ -9,7 +9,8 @@ import ProgramForm from "@/components/forms/ProgramForm";
 import WorkoutDayForm from "@/components/forms/WorkoutDayForm";
 import { FormButton } from "@/components/forms/primitives";
 import { DAY_NAMES, sortWorkoutDays } from "@/lib/todayWorkout";
-import { IconPlus, IconPencil, IconTrash, IconChevronDown } from "@tabler/icons-react";
+import { IconPlus, IconPencil, IconTrash, IconChevronDown, IconCalendar } from "@tabler/icons-react";
+import ScheduleOverlay from "@/components/ScheduleOverlay";
 import { useUnits } from "@/components/UnitsProvider";
 
 export default function ProgramsPage() {
@@ -21,6 +22,7 @@ export default function ProgramsPage() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [dayTarget, setDayTarget] = useState<{ program: Program; day?: WorkoutDay } | null>(null);
   const [viewingDay, setViewingDay] = useState<{ program: Program; day: WorkoutDay } | null>(null);
+  const [scheduling, setScheduling] = useState<Program | null>(null);
   const { unit, display } = useUnits();
 
   const { data, isLoading } = useQuery<{ myWorkouts: Program[] }>({
@@ -209,15 +211,26 @@ export default function ProgramsPage() {
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-chalk-dim">
                     Workout days
                   </p>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setDayTarget({ program: w });
-                    }}
-                    className="flex items-center gap-1 rounded-lg bg-plate-red px-2.5 py-1.5 text-[11px] font-semibold text-white"
-                  >
-                    <IconPlus size={13} /> Add day
-                  </button>
+                  <div className="flex gap-1.5">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setScheduling(w);
+                      }}
+                      className="flex items-center gap-1 rounded-lg border border-plate-blue px-2.5 py-1.5 text-[11px] font-semibold text-[#7FB2E8]"
+                    >
+                      <IconCalendar size={13} /> Schedule
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDayTarget({ program: w });
+                      }}
+                      className="flex items-center gap-1 rounded-lg bg-plate-red px-2.5 py-1.5 text-[11px] font-semibold text-white"
+                    >
+                      <IconPlus size={13} /> Add day
+                    </button>
+                  </div>
                 </div>
 
                 {(w.workoutDays ?? []).length === 0 ? (
@@ -366,6 +379,10 @@ export default function ProgramsPage() {
             Edit workout
           </button>
         </Modal>
+      )}
+
+      {scheduling && (
+        <ScheduleOverlay program={scheduling} onClose={() => setScheduling(null)} />
       )}
 
       <Modal open={deleting !== null} onClose={() => setDeleting(null)} title="Delete program">

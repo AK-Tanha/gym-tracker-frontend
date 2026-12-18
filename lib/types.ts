@@ -28,6 +28,19 @@ export type WorkoutDay = {
   exercises: PlannedExercise[];
 };
 
+/**
+ * One-off schedule change: the routine that belongs to `from` runs on `to`
+ * instead (nowhere when `to` is null). Only that single occurrence moves —
+ * the routine itself is untouched and next week is back to normal.
+ *
+ * e.g. "next week Saturday does Sunday's workout":
+ *   { from: "2026-12-20", to: "2026-12-19" }
+ */
+export type ScheduleMove = {
+  from: string; // YYYY-MM-DD the routine belongs to
+  to: string | null; // YYYY-MM-DD it runs instead; null = skip this one
+};
+
 export type Program = {
   id: string;
   name: string;
@@ -36,6 +49,7 @@ export type Program = {
   isOwn?: boolean;
   isActive?: boolean;
   workoutDays?: WorkoutDay[];
+  scheduleMoves?: ScheduleMove[];
 };
 
 // One item in the flattened execution queue for a session.

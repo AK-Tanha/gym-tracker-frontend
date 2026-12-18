@@ -11,7 +11,7 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, queryKeys } from "@/lib/api";
 import { WorkoutDay, Program } from "@/lib/types";
-import { getTodaysWorkout, todayName } from "@/lib/todayWorkout";
+import { getTodaysWorkout, todayName, incomingMove, localDateKey, dayOfWeekOf } from "@/lib/todayWorkout";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Modal } from "@/components/forms/Modal";
@@ -104,7 +104,11 @@ export default function DashboardPage() {
 
   const totalSets = todays.exercises?.reduce((sum, e) => sum + e.sets, 0) ?? 0;
   const estMinutes = Math.round(totalSets * 3.2);
-  const weekdayName = todayName(todays.dayOfWeek);
+  // The weekday the user is actually on — not the routine's home day, which
+  // can differ when a workout was moved to this date.
+  const weekdayName = todayName();
+  const movedIn = incomingMove(activeProgram, localDateKey());
+  const movedFrom = movedIn ? todayName(dayOfWeekOf(movedIn.from)) : null;
 
   const handleRedoWorkout = async () => {
     setConfirmRedo(false);
@@ -149,7 +153,9 @@ export default function DashboardPage() {
                 </span>
               )}
               {todaysWorkout
-                ? `${todays.dayLabel}${todays.category ? ` · ${todays.category}` : ""}`
+                ? `${todays.dayLabel}${todays.category ? ` · ${todays.category}` : ""}${
+                    movedFrom ? ` · moved from ${movedFrom}` : ""
+                  }`
                 : `Rest day — no workout scheduled for ${weekdayName}`}
             </p>
           </div>

@@ -2,15 +2,11 @@ import { NextResponse } from "next/server";
 import { getCollection, stringIdFilter } from "@/lib/mongodb";
 import { currentAthleteId, userScopedId } from "@/lib/auth";
 import { dedupeEntriesById, LoggedSetEntry } from "@/lib/loggedSets";
-
-type WorkoutDayRow = {
-  dayOfWeek: number;
-  isRestDay?: boolean;
-  exercises?: unknown[];
-};
+import { Program } from "@/lib/types";
+import { resolveWorkoutForDate } from "@/lib/todayWorkout";
 
 type ProgramDoc = {
-  myWorkouts?: { isActive?: boolean; workoutDays?: WorkoutDayRow[] }[];
+  myWorkouts?: Program[];
 };
 
 type RecentPR = {
@@ -64,18 +60,19 @@ export async function GET() {
     // Days the program actually schedules training. A scheduled day with no
     // logged sets is a miss; any other day (explicit rest day, or a day the
     // program leaves unassigned) is ignored so the streak survives it.
+    // One-off moves are applied: the day a routine moved away from is not a
+    // miss, and the day it moved to is.
     const programsCol = await getCollection("programs");
     const programDoc = await programsCol.findOne(stringIdFilter(userScopedId("programs", userId)));
     const activeProgram = (programDoc as ProgramDoc | null)?.myWorkouts?.find(
       (p) => p.isActive
     );
-    const scheduledDays = new Set(
-      (activeProgram?.workoutDays ?? [])
-        .filter((d) => !d.isRestDay)
-        .map((d) => d.dayOfWeek)
-    );
-    const hasSchedule = scheduledDays.size > 0;
-    const isScheduled = (d: Date) => !hasSchedule || scheduledDays.has(d.getUTCDay());
+    const hasSchedule = (activeProgram?.workoutDays ?? []).some((d) => !d.isRestDay);
+    const isScheduled = (d: Date) => {
+      if (!hasSchedule) return true;
+      const w = resolveWorkoutForDate(activeProgram, dateKey(d));
+      return !!w && !w.isRestDay;
+    };
 
     let streakDays = 0;
     const now = new Date();
