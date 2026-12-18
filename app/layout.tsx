@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Oswald, Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import TabBar from "@/components/TabBar";
@@ -8,22 +8,25 @@ import AppBackground from "@/components/AppBackground";
 import RegisterServiceWorker from "@/components/RegisterServiceWorker";
 import OfflineBanner from "@/components/OfflineBanner";
 
-const oswald = Oswald({
+// Self-hosted variable fonts (app/fonts/*.woff2). Unlike next/font/google,
+// these are bundled from the repo, so builds never fetch Google Fonts and
+// can't fail when that request does (a known Vercel/CI flake).
+const oswald = localFont({
+  src: "./fonts/oswald.woff2",
+  weight: "500 700",
   variable: "--font-oswald",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
 });
 
-const inter = Inter({
+const inter = localFont({
+  src: "./fonts/inter.woff2",
+  weight: "400 600",
   variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const jetbrainsMono = localFont({
+  src: "./fonts/jetbrains-mono.woff2",
+  weight: "500 700",
   variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["500", "700"],
 });
 
 export const metadata: Metadata = {
